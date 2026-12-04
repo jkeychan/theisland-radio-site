@@ -2,6 +2,37 @@ import type { Playlist } from "@/types/content";
 
 export const playlists: Playlist[] = [
   {
+    id: "2026-12-04",
+    title: "December 4, 2026",
+    archiveUrl: "https://archive.org/details/the-island-with-dub-tractor-december-4-2026",
+    description: "Dub Tractor's Island vibes with classic reggae, dub, and dancehall tracks",
+    tracks: [
+      { artist: "King Tubby, GachaMedz", title: "Dread Dub", album: "King of Dub" },
+      { artist: "Haile", title: "Ms Gina", album: "Ms Gina" },
+      { artist: "Shine I Dub", title: "Dubcomandante Marcos", album: "Dubcomandante Marcos" },
+      { artist: "Mungo's Hi Fi, Mr. Williamz", title: "Computer Age", album: "Forward Ever" },
+      { artist: "Nick Headon's Dub Kitchen", title: "Fearless Dub", album: "The Dub Return EP" },
+      { artist: "Midnight Riders, Naram", title: "Yardie Skanking", album: "Midnight Riders Meets Naram Rhythm Section" },
+      { artist: "Chronixx", title: "Family First", album: "Exile" },
+      { artist: "araabMUZIK, Eartheater", title: "DEEP SIDE", album: "Electronic Dream 2" },
+      { artist: "Linval Thompson, Roberto Sanchez", title: "Big Big Girl Dub", album: "Big Big Girl Dub" },
+      { artist: "Friends Only, Jesse Royal, MediSun, Beres Hammond", title: "Born in Jamaica", album: "Born in Jamaica" },
+      { artist: "Lila Iké", title: "Scatter", album: "Treasure Self Love" },
+      { artist: "NESTA", title: "Be My Love", album: "Be My Love" },
+      { artist: "iNi Kamoze", title: "World A Music", album: "Ini Kamoze" },
+      { artist: "Captain Sinbad", title: "Skateland Sax", album: "Reggae Music Will Mad Unu! (Deluxe Edition)" },
+      { artist: "Black Uhuru", title: "Guess Who's Coming to Dinner", album: "Guess Who's Coming To Dinner" },
+      { artist: "Max Romeo", title: "Scamjam Dub - Dub", album: "Horror Zone" },
+      { artist: "Johnny Osbourne", title: "Fally Ranking", album: "Folly Ranking" },
+      { artist: "EL FATA", title: "El Fata Ina the Dancehall", album: "Jahtarian Dubbers Vol. 2" },
+      { artist: "Junior Byles", title: "Fade Away", album: "Reggae Anthology: The Channel One Story" },
+      { artist: "Pupajim, The Co-Operators", title: "Eternal Return", album: "Every Pain & Every Joy" },
+      { artist: "Meditative Sounds", title: "Surrounded Dub", album: "One Away Man" },
+      { artist: "Dbc3, Dandy Dizzle", title: "Love Is the Law", album: "Dub Barn Lockdown" },
+      { artist: "Roots Keepers, Vibronics", title: "Dubman Skank", album: "Rootsman Skank / Rootswoman Horns" }
+    ]
+  },
+{
     id: "2026-11-27",
     title: "November 27, 2026",
     archiveUrl: "https://archive.org/details/the-island-with-dub-tractor-november-27-2026",

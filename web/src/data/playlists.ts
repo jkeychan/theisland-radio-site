@@ -2,6 +2,35 @@ import type { Playlist } from "@/types/content";
 
 export const playlists: Playlist[] = [
   {
+    id: "2026-12-11",
+    title: "December 11, 2026",
+    archiveUrl: "https://archive.org/details/the-island-with-dub-tractor-december-11-2026",
+    description: "Dub Tractor's Island vibes with classic reggae, dub, and dancehall tracks",
+    tracks: [
+      { artist: "JoFes SkillzMen, King Jammy, JoFes \"TriedMan\" SkillzMen", title: "Easy What To Back", album: "Easy What To Back" },
+      { artist: "Mali-I, C.Roots", title: "I Have A Voice - Showcase Mix", album: "What Do You Mean By Obsolete? A None More Records Compilation" },
+      { artist: "Stoneface, Jallanzo", title: "Dubklaat", album: "Dubklaat" },
+      { artist: "King Tubby, GachaMedz", title: "FIREHOUSE UNDER ME FAT THING RIDDIM", album: "FIREHOUSE UNDER ME FAT THING RIDDIM" },
+      { artist: "Keanu Nelson, Mad Professor", title: "Ngayunya Kungkangku Wangkapayi - Mad Professor Dub 2", album: "Ngayunya Kungkangku Wangkapayi" },
+      { artist: "L'Entourloop, Busy Signal", title: "Numéro 1", album: "Numéro 1" },
+      { artist: "King Tubby, GachaMedz, NINJAH ROCKERZ", title: "Honey Dub", album: "Love Love Dub" },
+      { artist: "Schulz Audio", title: "Di Yardman Ting", album: "Dub Meets Techno 2" },
+      { artist: "Ash Room", title: "Exu", album: "DTM (Dubbed Tectonic Music), Vol. 3" },
+      { artist: "Full dub", title: "Deeper", album: "Trois" },
+      { artist: "Tubby Isiah", title: "Do It Jah", album: "Rising High LP" },
+      { artist: "Skånska DUB Dept.", title: "Vitt Guld", album: "Grund" },
+      { artist: "Bongoroll", title: "Raise 5", album: "UNDERDUB" },
+      { artist: "Bost & Bim, Brisa Roché, Lone Ranger", title: "Jamaican Boy", album: "Jamaican Boy" },
+      { artist: "Guitoud", title: "Critical Dub", album: "Conscious Rasta" },
+      { artist: "Earthdub", title: "Dub Ritual", album: "Dub Ritual" },
+      { artist: "Piper Street Sound, Naram, General Pecos", title: "Under Siege - Naram's Dub Version", album: "Under Siege" },
+      { artist: "King Tubby, GachaMedz", title: "Dubwise Assassin Dub", album: "FIREHOUSE DIGI KILLA RIDDIM" },
+      { artist: "Adrian Sherwood", title: "Starship Bahia", album: "Survival & Resistance" },
+      { artist: "Boozoo Bajou, Thievery Corporation", title: "Under My Sensi - Thievery Corporation Mix", album: "Under My Sensi" },
+      { artist: "The Lions", title: "Jungle Struttin'", album: "Jungle Struttin" }
+    ]
+  },
+{
     id: "2026-12-04",
     title: "December 4, 2026",
     archiveUrl: "https://archive.org/details/the-island-with-dub-tractor-december-4-2026",

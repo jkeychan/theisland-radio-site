@@ -2,11 +2,6 @@ export type Track = {
   artist: string;
   title: string;
   album?: string;
-  links?: {
-    spotify?: string;
-    appleMusic?: string;
-    youtube?: string;
-  };
 };
 
 export type Playlist = {

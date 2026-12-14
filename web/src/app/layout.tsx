@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import Script from "next/script";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "The Island • WART 95.5 FM",
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     description:
       "The Island on WART 95.5 FM — DJ Dub Tractor. Fridays 6:30–8pm ET.",
     type: "website",
-    url: "https://theisland.radio.fm/",
+    url: `${SITE_URL}/`,
     siteName: "The Island",
     locale: "en_US",
     images: ["/images/main-banner.jpeg"],
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
       "The Island on WART 95.5 FM — DJ Dub Tractor. Fridays 6:30–8pm ET.",
     images: ["/images/main-banner.jpeg"],
   },
-  metadataBase: new URL("https://theisland.radio.fm"),
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: "/favicon.svg",
   },

@@ -1,8 +1,10 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TracksThisWeek } from '@/components/TracksThisWeek';
-import { usePlaylists } from '@/hooks/usePlaylists';
+import { playlists } from '@/lib/playlists';
 
-jest.mock('@/hooks/usePlaylists');
+jest.mock('@/lib/playlists', () => ({ playlists: [] }));
+
+const setPlaylists = (data: typeof playlists) => playlists.splice(0, playlists.length, ...data);
 
 const mockPlaylists = [
   {
@@ -22,7 +24,7 @@ const mockPlaylists = [
 
 describe('TracksThisWeek', () => {
   beforeEach(() => {
-    (usePlaylists as jest.Mock).mockReturnValue({ data: mockPlaylists });
+    setPlaylists(mockPlaylists);
   });
 
   it('renders tracks from the most recent playlist without expanding', () => {
@@ -35,9 +37,7 @@ describe('TracksThisWeek', () => {
 
   it('previews the first 5 tracks and expands to show all', () => {
     const tracks = Array.from({ length: 7 }, (_, i) => ({ artist: `Artist ${i + 1}`, title: `Song ${i + 1}` }));
-    (usePlaylists as jest.Mock).mockReturnValue({
-      data: [{ id: '2026-03-13', title: 'March 13, 2026', tracks }],
-    });
+    setPlaylists([{ id: '2026-03-13', title: 'March 13, 2026', tracks }]);
     render(<TracksThisWeek />);
     expect(screen.getByText('Artist 5')).toBeInTheDocument();
     expect(screen.queryByText('Artist 6')).not.toBeInTheDocument();
@@ -57,9 +57,7 @@ describe('TracksThisWeek', () => {
   });
 
   it('renders empty state when current playlist has no tracks', () => {
-    (usePlaylists as jest.Mock).mockReturnValue({
-      data: [{ id: '2026-03-13', title: 'March 13, 2026', tracks: [] }],
-    });
+    setPlaylists([{ id: '2026-03-13', title: 'March 13, 2026', tracks: [] }]);
     render(<TracksThisWeek />);
     expect(screen.getByText('No tracks yet — check back Friday')).toBeInTheDocument();
   });

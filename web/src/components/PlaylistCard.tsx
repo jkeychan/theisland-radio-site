@@ -4,13 +4,8 @@ import { useState } from "react";
 import type { Playlist } from "@/types/content";
 import { TrackList } from "@/components/TrackList";
 
-export const formatDate = (id: string) => {
-  const d = new Date(id + "T12:00:00");
-  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-};
-
-export function PlaylistCard({ playlist: p, defaultOpen = false }: { playlist: Playlist; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
+export function PlaylistCard({ playlist: p }: { playlist: Playlist }) {
+  const [open, setOpen] = useState(false);
 
   return (
     <div
@@ -46,7 +41,7 @@ export function PlaylistCard({ playlist: p, defaultOpen = false }: { playlist: P
             color: 'var(--gold-dark)',
           }}
         >
-          {formatDate(p.id)}
+          {p.title}
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span

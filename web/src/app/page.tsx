@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TracksThisWeek } from "@/components/TracksThisWeek";
-import { STREAM_URL } from "@/components/Header";
+import { STREAM_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "The Island • Reggae, Dub & Dancehall Radio on WART 95.5 FM",
@@ -12,26 +12,9 @@ export default function Home() {
   return (
     <div>
       {/* ── Hero ── */}
-      <section
-        aria-labelledby="hero-title"
-        className="hero-section"
-        style={{
-          background: "var(--gold)",
-          display: "flex",
-          minHeight: "520px",
-        }}
-      >
+      <section aria-labelledby="hero-title" className="hero-section">
         {/* Left panel */}
-        <div
-          className="hero-left"
-          style={{
-            flex: 1,
-            padding: "68px 52px 60px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-          }}
-        >
+        <div className="hero-left">
           {/* Title */}
           <h1
             id="hero-title"

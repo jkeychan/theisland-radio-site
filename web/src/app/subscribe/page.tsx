@@ -1,8 +1,13 @@
-"use client";
+import type { Metadata } from "next";
+import { CopyFeedLink } from "@/components/CopyFeedLink";
+import { PageHeader } from "@/components/PageHeader";
+import { ARCHIVE_LIST_URL } from "@/lib/site";
 
-import { useState } from "react";
-
-const FEED_URL = "https://theisland.radio.fm/podcast.xml";
+export const metadata: Metadata = {
+  title: "Subscribe • The Island",
+  description:
+    "Subscribe to The Island's podcast feed — get every new episode in your podcast app automatically.",
+};
 
 const steps = [
   {
@@ -19,69 +24,10 @@ const steps = [
   },
 ];
 
-function CopyFeedLink() {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(FEED_URL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard API unavailable — the link is still selectable/visible below.
-    }
-  };
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: 12,
-        background: "var(--gold-dark)",
-        padding: "18px 20px",
-      }}
-    >
-      <code
-        style={{
-          fontSize: 14,
-          color: "var(--gold-cream)",
-          flex: "1 1 260px",
-          wordBreak: "break-all",
-        }}
-      >
-        {FEED_URL}
-      </code>
-      <button
-        type="button"
-        onClick={handleCopy}
-        className="btn-live"
-        style={{ flexShrink: 0 }}
-      >
-        {copied ? "Copied!" : "Copy link"}
-      </button>
-    </div>
-  );
-}
-
 export default function SubscribePage() {
   return (
     <div>
-      {/* Page header band */}
-      <div style={{
-        background: 'var(--gold-dark)',
-        padding: '40px 44px 32px',
-        position: 'relative',
-      }}>
-        <div style={{
-          position: 'absolute', bottom: 0, left: 0, right: 0, height: 6,
-          background: 'linear-gradient(90deg, var(--red) 0% 33%, var(--gold-deep) 33% 66%, var(--green) 66% 100%)'
-        }} />
-        <h1 style={{ fontWeight: 900, fontSize: 'clamp(48px, 8vw, 80px)', lineHeight: 0.9, letterSpacing: '-0.02em', color: 'var(--gold)' }}>
-          Subscribe
-        </h1>
-      </div>
+      <PageHeader title="Subscribe" />
 
       {/* Page body */}
       <div style={{ background: 'var(--gold)', padding: 44, maxWidth: 720 }}>
@@ -133,7 +79,7 @@ export default function SubscribePage() {
         <p style={{ fontSize: 15, color: 'var(--gold-dark)', marginTop: 40 }}>
           Prefer to browse by hand? Every episode is also archived on{" "}
           <a
-            href="https://archive.org/details/@dubtractor/lists/1/the-island-wart-fm-radio-archive"
+            href={ARCHIVE_LIST_URL}
             target="_blank"
             rel="noreferrer noopener"
             style={{ color: 'var(--gold-dark)' }}

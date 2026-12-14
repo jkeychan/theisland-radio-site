@@ -1,3 +1,5 @@
+import { ARCHIVE_LIST_URL, STATION_URL } from "@/lib/site";
+
 export function Footer() {
   return (
     <footer
@@ -10,29 +12,12 @@ export function Footer() {
       {/* Top three-stripe bar */}
       <div
         aria-hidden
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 7,
-          background:
-            "linear-gradient(90deg, var(--red) 0% 33.33%, var(--gold-deep) 33.33% 66.66%, var(--green) 66.66% 100%)",
-        }}
+        className="stripe-bar"
+        style={{ position: "absolute", top: 0, left: 0, right: 0 }}
       />
 
       {/* Content row */}
-      <div
-        className="footer-row"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 12,
-          paddingTop: 7,
-        }}
-      >
+      <div className="footer-row">
         {/* LEFT: copyright */}
         <p
           style={{
@@ -44,7 +29,7 @@ export function Footer() {
         >
           © 2026 The Island with DJ Dub Tractor on{" "}
           <a
-            href="https://wartfm.org"
+            href={STATION_URL}
             target="_blank"
             rel="noreferrer noopener"
             style={{ color: "var(--gold)" }}
@@ -54,20 +39,9 @@ export function Footer() {
         </p>
 
         {/* RIGHT: links */}
-        <div
-          className="footer-links"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 20,
-            fontSize: 13,
-            letterSpacing: "0.06em",
-            color: "var(--gold-soft)",
-          }}
-        >
+        <div className="footer-links">
           <a
-            href="https://wartfm.org"
+            href={STATION_URL}
             target="_blank"
             rel="noreferrer noopener"
             style={{ color: "var(--gold-soft)", textDecoration: "none" }}
@@ -75,7 +49,7 @@ export function Footer() {
             wartfm.org
           </a>
           <a
-            href="https://archive.org/details/@dubtractor/lists/1/the-island-wart-fm-radio-archive"
+            href={ARCHIVE_LIST_URL}
             target="_blank"
             rel="noreferrer noopener"
             style={{ color: "var(--gold-soft)", textDecoration: "none" }}

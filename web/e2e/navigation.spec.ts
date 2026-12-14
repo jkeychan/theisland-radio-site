@@ -1,44 +1,51 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test.describe('Navigation', () => {
-  test('should navigate to all main pages', async ({ page }) => {
-    await page.goto('/');
-    
-    // Test Playlists link
-    await page.getByRole('link', { name: 'Playlists' }).click();
+test.describe("Navigation", () => {
+  // The header nav links are hidden below 640px, so link tests only run on desktop viewports.
+  test("should navigate to all main pages", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Header nav links are hidden on mobile viewports");
+    await page.goto("/");
+
+    const nav = page.getByRole("navigation", { name: "Primary navigation" });
+
+    // Test Playlists / Recordings link
+    await nav.getByRole("link", { name: "Playlists / Recordings" }).click();
     await expect(page).toHaveURL(/.*playlists/);
-    
-    // Test Recordings link
-    await page.getByRole('link', { name: 'Recordings' }).click();
-    await expect(page).toHaveURL(/.*recordings/);
-    
-    // Test Events link
-    await page.getByRole('link', { name: 'Events' }).click();
-    await expect(page).toHaveURL(/.*events/);
-    
+
+    // Test Subscribe link
+    await nav.getByRole("link", { name: "Subscribe" }).click();
+    await expect(page).toHaveURL(/.*subscribe/);
+
     // Test Contact link
-    await page.getByRole('link', { name: 'Contact' }).click();
+    await nav.getByRole("link", { name: "Contact" }).click();
     await expect(page).toHaveURL(/.*contact/);
   });
 
-  test('should highlight active page in navigation', async ({ page }) => {
-    await page.goto('/playlists/');
-    
-    const playlistsLink = page.getByRole('link', { name: 'Playlists' });
-    const classes = await playlistsLink.getAttribute('class');
-    expect(classes).toContain('bg-black');
+  test("should highlight active page in navigation", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Header nav links are hidden on mobile viewports");
+    await page.goto("/playlists/");
+
+    const nav = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(
+      nav.getByRole("link", { name: "Playlists / Recordings" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      nav.getByRole("link", { name: "Contact" }),
+    ).not.toHaveAttribute("aria-current", "page");
   });
 
-  test('should have accessible navigation', async ({ page }) => {
-    await page.goto('/');
-    
-    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  test("should have accessible navigation", async ({ page }) => {
+    await page.goto("/");
+
+    const nav = page.getByRole("navigation", { name: "Primary navigation" });
     await expect(nav).toBeVisible();
-    
+
     // All links should be keyboard accessible
-    const links = nav.locator('a');
+    const links = nav.locator("a");
     const count = await links.count();
     expect(count).toBeGreaterThan(0);
   });
 });
-

@@ -234,6 +234,7 @@ textarea.form-input { resize: vertical; }
   text-transform: uppercase;
   color: var(--gold);
   white-space: nowrap;
+  text-decoration: none;
 }
 .header-station-link {
   font-size: 12px;

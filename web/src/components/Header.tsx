@@ -67,7 +67,9 @@ export function Header() {
             />
           </Link>
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <span className="header-title">The Island</span>
+            <Link href="/" className="header-title">
+              The Island
+            </Link>
             <a
               href={STATION_URL}
               target="_blank"

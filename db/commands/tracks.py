@@ -1,16 +1,9 @@
 """Tracks command group."""
 import sys
-from pathlib import Path
 import click
 from commands import output_options
-from database import get_connection
+from database import get_connection, load_query, update_row
 from output import print_output
-
-_QUERIES = Path(__file__).parent.parent / "queries"
-
-
-def _load_query(name: str) -> str:
-    return (_QUERIES / f"{name}.sql").read_text()
 
 
 @click.group()
@@ -41,7 +34,7 @@ def tracks_search(query, fmt):
 def tracks_top_artists(limit, fmt):
     """Artists ranked by total play count."""
     conn = get_connection()
-    rows = conn.execute(_load_query("top_artists"), {"limit": limit}).fetchall()
+    rows = conn.execute(load_query("top_artists"), {"limit": limit}).fetchall()
     conn.close()
     print_output([dict(r) for r in rows], ["artist", "play_count", "shows_appeared"],
                  fmt=fmt, plain_key="artist", title="Top Artists")
@@ -53,7 +46,7 @@ def tracks_top_artists(limit, fmt):
 def tracks_play_count(artist, fmt):
     """Total plays for an artist across all shows."""
     conn = get_connection()
-    rows = conn.execute(_load_query("play_count"), {"artist": artist}).fetchall()
+    rows = conn.execute(load_query("play_count"), {"artist": artist}).fetchall()
     conn.close()
     print_output([dict(r) for r in rows], ["artist", "play_count", "shows_appeared"], fmt=fmt)
 
@@ -64,7 +57,7 @@ def tracks_play_count(artist, fmt):
 def tracks_history(artist, fmt):
     """All shows that featured an artist."""
     conn = get_connection()
-    rows = conn.execute(_load_query("show_history"), {"artist": artist}).fetchall()
+    rows = conn.execute(load_query("show_history"), {"artist": artist}).fetchall()
     conn.close()
     print_output([dict(r) for r in rows],
                  ["show_id", "aired_at", "track_title", "raw_artist", "album", "position"],
@@ -79,20 +72,9 @@ def tracks_history(artist, fmt):
 def tracks_update(track_id, title, album, raw_artist):
     """Correct fields on a track."""
     conn = get_connection()
-    updates = {}
-    if title is not None:
-        updates["title"] = title
-    if album is not None:
-        updates["album"] = album
-    if raw_artist is not None:
-        updates["raw_artist"] = raw_artist
-
-    if not updates:
+    updated = update_row(conn, "tracks", track_id,
+                         {"title": title, "album": album, "raw_artist": raw_artist})
+    if not updated:
         click.echo("No fields to update.", err=True)
-        conn.close()
         sys.exit(1)
-
-    set_clause = ", ".join(f"{k}=?" for k in updates)
-    conn.execute(f"UPDATE tracks SET {set_clause} WHERE id=?", (*updates.values(), track_id))
-    conn.commit()
     click.echo(f"Updated track {track_id}.")

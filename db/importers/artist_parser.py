@@ -110,7 +110,9 @@ def _split_segment(segment: str, conn: sqlite3.Connection) -> list[str]:
     return acts
 
 
-def parse_artists(raw: str, conn: sqlite3.Connection) -> list[str]:
+def parse_artists(
+    raw: str, conn: sqlite3.Connection, aliases: dict[str, str] | None = None
+) -> list[str]:
     names: list[str] = []
     for segment in (s.strip() for s in re.split(r"[,;]", raw or "")):
         if not segment:
@@ -119,7 +121,8 @@ def parse_artists(raw: str, conn: sqlite3.Connection) -> list[str]:
             names.extend(_split_segment(segment, conn))
         else:
             names.append(segment)
-    aliases = dict(conn.execute("SELECT alias, canonical FROM artist_aliases").fetchall())
+    if aliases is None:
+        aliases = dict(conn.execute("SELECT alias, canonical FROM artist_aliases").fetchall())
     return [aliases.get(n, n) for n in names]
 
 

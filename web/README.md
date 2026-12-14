@@ -44,17 +44,20 @@ Deployment via GitHub Actions automatically publishes `out/` to GitHub Pages whe
 
 ## Weekly Show Workflow
 
-Each show is archived with `island-show.js` (run as `island-show` from a show folder named "The Island <Month> <Day> <Year>"):
+Each show is archived with `scripts/island-show.js` (run as `island-show` from a show folder named "The Island <Month> <Day> <Year>"):
 
 ```bash
-# 1. After the show: pull the tracklist from Spotify, update playlists.ts, the database and podcast.xml
+# 1. After the show: pull the tracklist from Spotify into playlists.json and the database
 island-show --spotify-url https://open.spotify.com/playlist/XXXX
 
-# 2. Once the WART recording is available: process the MP3 and upload it to archive.org
+# 2. Once the WART recording is available: process the MP3, upload it to archive.org,
+#    record the episode in playlists.json and add it to podcast.xml
 island-show --mp3-only
 ```
 
-Run `island-show --help` for all options. Then review and commit `src/data/playlists.ts` and `public/podcast.xml`.
+Run `island-show --help` for all options. After each run, review and commit `src/data/playlists.json` and `public/podcast.xml`.
+
+`src/data/playlists.json` is the single source of truth: the site imports it, the `db/` CLI imports it (`island shows import`), and `scripts/generate-podcast-feed.js` builds the feed from it offline.
 
 ## Deploy on GitHub Pages
 

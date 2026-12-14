@@ -1,7 +1,4 @@
 import json
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
 from click.testing import CliRunner
@@ -84,29 +81,27 @@ def test_shows_update_archive_url(runner, populated_db, monkeypatch):
     assert row["archive_url"] == "https://archive.org/test"
 
 
-VERIFY_FIXTURE_TS = '''
-export const playlists: Playlist[] = [
-  {
-    id: "2026-03-13",
-    title: "March 13, 2026",
-    archiveUrl: "https://archive.org/details/the-island-march-13",
-    tracks: [
-      { artist: "The Upsetters", title: "Underground", album: "Super Ape" },
-      { artist: "King Tubby", title: "Bag a Wire Dub", album: "Test Album" },
-    ],
-  },
-];
-'''
+VERIFY_FIXTURE = [
+    {
+        "id": "2026-03-13",
+        "title": "March 13, 2026",
+        "archiveUrl": "https://archive.org/details/the-island-march-13",
+        "tracks": [
+            {"artist": "The Upsetters", "title": "Underground", "album": "Super Ape"},
+            {"artist": "King Tubby", "title": "Bag a Wire Dub", "album": "Test Album"},
+        ],
+    },
+]
 
 
 @pytest.fixture
-def verify_ts_file(tmp_path):
-    p = tmp_path / "playlists.ts"
-    p.write_text(VERIFY_FIXTURE_TS, encoding="utf-8")
+def verify_file(tmp_path):
+    p = tmp_path / "playlists.json"
+    p.write_text(json.dumps(VERIFY_FIXTURE), encoding="utf-8")
     return str(p)
 
 
-def test_shows_verify_in_sync(runner, tmp_db, verify_ts_file, monkeypatch):
+def test_shows_verify_in_sync(runner, tmp_db, verify_file, monkeypatch):
     insert_show(tmp_db, "2026-03-13", "2026-03-13")
     t1 = insert_track(tmp_db, "Underground", "The Upsetters", "Super Ape")
     t2 = insert_track(tmp_db, "Bag a Wire Dub", "King Tubby", "Test Album")
@@ -115,43 +110,43 @@ def test_shows_verify_in_sync(runner, tmp_db, verify_ts_file, monkeypatch):
     monkeypatch.setattr("commands.shows.get_connection", lambda: tmp_db)
 
     result = runner.invoke(cli, [
-        "shows", "verify", "--playlists-file", verify_ts_file, "--no-check-archive",
+        "shows", "verify", "--playlists-file", verify_file, "--no-check-archive",
     ])
     assert result.exit_code == 0
     assert "In sync" in result.output
 
 
-def test_shows_verify_detects_track_count_mismatch(runner, tmp_db, verify_ts_file, monkeypatch):
+def test_shows_verify_detects_track_count_mismatch(runner, tmp_db, verify_file, monkeypatch):
     insert_show(tmp_db, "2026-03-13", "2026-03-13")
     t1 = insert_track(tmp_db, "Underground", "The Upsetters", "Super Ape")
     insert_show_track(tmp_db, "2026-03-13", t1, 1)  # missing the 2nd track
     monkeypatch.setattr("commands.shows.get_connection", lambda: tmp_db)
 
     result = runner.invoke(cli, [
-        "shows", "verify", "--playlists-file", verify_ts_file, "--no-check-archive",
+        "shows", "verify", "--playlists-file", verify_file, "--no-check-archive",
     ])
     assert result.exit_code == 1
     assert "2026-03-13" in result.output
     assert "2 tracks" in result.output and "db has 1" in result.output
 
 
-def test_shows_verify_detects_show_missing_from_ts(runner, tmp_db, verify_ts_file, monkeypatch):
+def test_shows_verify_detects_show_missing_from_playlists(runner, tmp_db, verify_file, monkeypatch):
     insert_show(tmp_db, "2026-03-13", "2026-03-13")
     t1 = insert_track(tmp_db, "Underground", "The Upsetters", "Super Ape")
     t2 = insert_track(tmp_db, "Bag a Wire Dub", "King Tubby", "Test Album")
     insert_show_track(tmp_db, "2026-03-13", t1, 1)
     insert_show_track(tmp_db, "2026-03-13", t2, 2)
-    insert_show(tmp_db, "2026-05-02", "2026-05-02")  # phantom, not in playlists.ts
+    insert_show(tmp_db, "2026-05-02", "2026-05-02")  # phantom, not in playlists.json
     monkeypatch.setattr("commands.shows.get_connection", lambda: tmp_db)
 
     result = runner.invoke(cli, [
-        "shows", "verify", "--playlists-file", verify_ts_file, "--no-check-archive",
+        "shows", "verify", "--playlists-file", verify_file, "--no-check-archive",
     ])
     assert result.exit_code == 1
-    assert "2026-05-02: in db but not in playlists.ts" in result.output
+    assert "2026-05-02: in db but not in playlists.json" in result.output
 
 
-def test_shows_verify_detects_broken_archive_link(runner, tmp_db, verify_ts_file, monkeypatch):
+def test_shows_verify_detects_broken_archive_link(runner, tmp_db, verify_file, monkeypatch):
     insert_show(tmp_db, "2026-03-13", "2026-03-13")
     tmp_db.execute(
         "UPDATE shows SET archive_url=? WHERE id=?",
@@ -166,12 +161,12 @@ def test_shows_verify_detects_broken_archive_link(runner, tmp_db, verify_ts_file
 
     monkeypatch.setattr("commands.shows._archive_meta", lambda identifier: {})
 
-    result = runner.invoke(cli, ["shows", "verify", "--playlists-file", verify_ts_file])
+    result = runner.invoke(cli, ["shows", "verify", "--playlists-file", verify_file])
     assert result.exit_code == 1
     assert "does-not-exist' not found" in result.output
 
 
-def test_shows_verify_skips_shows_without_archive_url(runner, tmp_db, verify_ts_file, monkeypatch):
+def test_shows_verify_skips_shows_without_archive_url(runner, tmp_db, verify_file, monkeypatch):
     insert_show(tmp_db, "2026-03-13", "2026-03-13")  # no archive_url
     t1 = insert_track(tmp_db, "Underground", "The Upsetters", "Super Ape")
     t2 = insert_track(tmp_db, "Bag a Wire Dub", "King Tubby", "Test Album")
@@ -184,5 +179,5 @@ def test_shows_verify_skips_shows_without_archive_url(runner, tmp_db, verify_ts_
 
     monkeypatch.setattr("commands.shows._archive_meta", fail_if_called)
 
-    result = runner.invoke(cli, ["shows", "verify", "--playlists-file", verify_ts_file])
+    result = runner.invoke(cli, ["shows", "verify", "--playlists-file", verify_file])
     assert result.exit_code == 0

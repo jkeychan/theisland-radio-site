@@ -18,16 +18,6 @@ CREATE TABLE IF NOT EXISTS tracks (
     title           TEXT    NOT NULL,
     album           TEXT,
     raw_artist      TEXT    NOT NULL,
-    spotify_id      TEXT    UNIQUE,
-    duration_ms     INTEGER,
-    release_date    TEXT,   -- stored as-is (YYYY / YYYY-MM / YYYY-MM-DD); use substr(release_date,1,4)
-    bpm             REAL,
-    energy          REAL,
-    danceability    REAL,
-    musical_key     INTEGER,  -- 0=C…11=B; -1=undetected; NULL=unknown
-    mode            INTEGER,  -- 0=minor, 1=major; -1=undetected; NULL=unknown
-    genres          TEXT,     -- comma-separated
-    album_image_url TEXT,
     UNIQUE(raw_artist, title, album)
 );
 
@@ -49,6 +39,10 @@ CREATE TABLE IF NOT EXISTS show_tracks (
     position INTEGER NOT NULL,
     UNIQUE(show_id, track_id, position)  -- enables idempotent re-import via ON CONFLICT DO NOTHING
 );
+
+-- The composite keys above only index these columns second; joins and cascade deletes need them first.
+CREATE INDEX IF NOT EXISTS idx_show_tracks_track ON show_tracks(track_id);
+CREATE INDEX IF NOT EXISTS idx_track_artists_artist ON track_artists(artist_id);
 
 -- Cached artist-credit splits decided by TypeSafe Jev (see importers/artist_parser.py).
 -- acts is a JSON array of names. confidence 1.0 means set by hand via `island db split`.

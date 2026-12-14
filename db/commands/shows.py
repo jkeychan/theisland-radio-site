@@ -6,10 +6,14 @@ from pathlib import Path
 import urllib.request
 import click
 from commands import output_options
-from database import get_connection
+from database import get_connection, update_row
 from output import print_output
 
-DEFAULT_PLAYLISTS_TS = Path(__file__).parent.parent.parent / "web" / "src" / "data" / "playlists.ts"
+DEFAULT_PLAYLISTS = Path(__file__).parent.parent.parent / "web" / "src" / "data" / "playlists.json"
+
+
+def _archive_identifier(archive_url: str) -> str:
+    return archive_url.rstrip("/").split("/")[-1]
 
 
 def _archive_meta(identifier: str) -> dict:
@@ -70,11 +74,11 @@ def shows_search(query, fmt):
 
 
 @shows.command("import")
-@click.option("--file", "file_path", default=str(DEFAULT_PLAYLISTS_TS),
-              type=click.Path(exists=True), help="playlists.ts to import from.")
+@click.option("--file", "file_path", default=str(DEFAULT_PLAYLISTS),
+              type=click.Path(exists=True), help="playlists.json to import from.")
 def shows_import(file_path):
-    """Import shows and tracks from playlists.ts."""
-    from importers.from_playlists_ts import import_from_file
+    """Import shows and tracks from playlists.json."""
+    from importers.from_playlists_json import import_from_file
     conn = get_connection()
     result = import_from_file(file_path, conn)
     click.echo(f"Imported {result['shows']} shows, {result['tracks']} tracks.")
@@ -96,7 +100,7 @@ def shows_fetch_meta(show_id):
         conn.close()
         sys.exit(1)
 
-    identifier = row["archive_url"].rstrip("/").split("/")[-1]
+    identifier = _archive_identifier(row["archive_url"])
 
     try:
         meta = _archive_meta(identifier)
@@ -149,75 +153,58 @@ def shows_fetch_meta(show_id):
 def shows_update(show_id, archive_url, description, duration_seconds):
     """Update fields on a show."""
     conn = get_connection()
-    updates = {}
-    if archive_url is not None:
-        updates["archive_url"] = archive_url
-    if description is not None:
-        updates["description"] = description
-    if duration_seconds is not None:
-        updates["duration_seconds"] = duration_seconds
-
-    if not updates:
+    updated = update_row(conn, "shows", show_id, {
+        "archive_url": archive_url, "description": description,
+        "duration_seconds": duration_seconds,
+    })
+    if not updated:
         click.echo("No fields to update.", err=True)
-        conn.close()
         sys.exit(1)
-
-    set_clause = ", ".join(f"{k}=?" for k in updates)
-    conn.execute(f"UPDATE shows SET {set_clause} WHERE id=?",
-                 (*updates.values(), show_id))
-    conn.commit()
     click.echo(f"Updated show {show_id}.")
 
 
 @shows.command("verify")
 @click.option("--playlists-file", default=None, type=click.Path(exists=True),
-              help="Path to playlists.ts (defaults to web/src/data/playlists.ts in this repo).")
+              help="Path to playlists.json (defaults to web/src/data/playlists.json in this repo).")
 @click.option("--check-archive/--no-check-archive", default=True,
               help="Also confirm each show's archive_url resolves on archive.org.")
 def shows_verify(playlists_file, check_archive):
-    """Cross-check radio.db against playlists.ts and archive.org.
+    """Cross-check radio.db against playlists.json and archive.org.
 
-    playlists.ts is the source of truth for what's on the live site (it's what
-    Next.js statically imports at build time), so any show whose track count
-    disagrees with radio.db, or whose archive_url 404s, points at a real import
-    or data-entry bug rather than a site problem.
+    playlists.json is the source of truth for what's on the live site (Next.js
+    imports it at build time), so any show whose track count disagrees with
+    radio.db, or whose archive_url 404s, points at a real import or data-entry
+    bug rather than a site problem.
     """
-    from importers.from_playlists_ts import parse_playlists_ts
+    from importers.from_playlists_json import load_playlists
 
-    path = Path(playlists_file) if playlists_file else DEFAULT_PLAYLISTS_TS
+    playlists = load_playlists(playlists_file or str(DEFAULT_PLAYLISTS))
     conn = get_connection()
+    db_urls = dict(conn.execute("SELECT id, archive_url FROM shows").fetchall())
+    db_counts = dict(conn.execute(
+        "SELECT show_id, COUNT(*) FROM show_tracks GROUP BY show_id"
+    ).fetchall())
+    conn.close()
+
     problems = []
-
-    ts_shows = parse_playlists_ts(path.read_text(encoding="utf-8"))
-    ts_ids = {s["id"] for s in ts_shows}
-    db_ids = {r[0] for r in conn.execute("SELECT id FROM shows").fetchall()}
-
-    for s in ts_shows:
-        expected = len(s["tracks"])
-        actual = conn.execute(
-            "SELECT COUNT(*) FROM show_tracks WHERE show_id=?", (s["id"],)
-        ).fetchone()[0]
+    for s in playlists:
+        expected, actual = len(s["tracks"]), db_counts.get(s["id"], 0)
         if actual != expected:
-            problems.append(f"{s['id']}: playlists.ts has {expected} tracks, db has {actual}")
+            problems.append(f"{s['id']}: playlists.json has {expected} tracks, db has {actual}")
 
-    for show_id in sorted(db_ids - ts_ids):
-        problems.append(f"{show_id}: in db but not in playlists.ts")
+    for show_id in sorted(db_urls.keys() - {s["id"] for s in playlists}):
+        problems.append(f"{show_id}: in db but not in playlists.json")
 
     if check_archive:
-        for show_id in sorted(db_ids):
-            row = conn.execute(
-                "SELECT archive_url FROM shows WHERE id=?", (show_id,)
-            ).fetchone()
-            if not row["archive_url"]:
+        for show_id, url in sorted(db_urls.items()):
+            if not url:
                 continue  # not archived yet — not a sync problem
-            identifier = row["archive_url"].rstrip("/").split("/")[-1]
+            identifier = _archive_identifier(url)
             try:
                 if not _archive_meta(identifier):
                     problems.append(f"{show_id}: archive.org item '{identifier}' not found")
             except OSError as e:
                 problems.append(f"{show_id}: archive.org check failed ({e})")
-
-    conn.close()
 
     if problems:
         for p in problems:
@@ -225,4 +212,4 @@ def shows_verify(playlists_file, check_archive):
         click.echo(f"\n{len(problems)} problem(s) found.", err=True)
         sys.exit(1)
 
-    click.echo(f"In sync — {len(db_ids)} shows match across db, playlists.ts, and archive.org.")
+    click.echo(f"In sync — {len(db_urls)} shows match across db, playlists.json, and archive.org.")

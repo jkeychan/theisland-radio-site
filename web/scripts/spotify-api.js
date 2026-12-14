@@ -1,10 +1,10 @@
-// web/spotify-api.js
+// web/scripts/spotify-api.js
 'use strict';
 
 const fs   = require('fs');
 const path = require('path');
 
-const DB_DIR      = path.join(__dirname, '..', 'db');
+const DB_DIR      = path.join(__dirname, '..', '..', 'db');
 const TOKEN_CACHE = path.join(DB_DIR, 'spotify_tokens.json');
 
 function extractPlaylistId(urlOrId) {

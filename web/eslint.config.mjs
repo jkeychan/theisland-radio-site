@@ -34,12 +34,7 @@ const eslintConfig = [
   {
     files: [
       "jest.config.js",
-      "archive-playlist.js",
-      "island-show.js",
-      "island-record.js",
-      "generate-podcast-feed.js",
-      "spotify-api.js",
-      "src/__tests__/island-show.test.js",
+      "scripts/**/*.js",
     ],
     rules: {
       "@typescript-eslint/no-require-imports": "off",

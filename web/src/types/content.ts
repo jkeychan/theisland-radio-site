@@ -16,14 +16,3 @@ export type Playlist = {
   archiveUrl?: string; // archive.org recording URL
   tracks: Track[];
 };
-
-export type EventItem = {
-  id: string;
-  title: string;
-  date: string; // ISO date or range
-  venue?: string;
-  location?: string;
-  url?: string;
-  description?: string;
-};
-

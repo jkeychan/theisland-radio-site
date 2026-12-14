@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export const STREAM_URL = "https://station.voscast.com/5530050e0a38b/";
 
@@ -13,6 +14,25 @@ const navItems = [
 
 export function Header() {
   const pathname = usePathname() || "/";
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    // Close if the viewport grows past the mobile breakpoint while open.
+    const desktop = window.matchMedia("(min-width: 640px)");
+    const onResize = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onResize);
+    };
+  }, [menuOpen]);
 
   return (
     <header
@@ -34,7 +54,7 @@ export function Header() {
             gap: 14,
           }}
         >
-          <Link href="/" aria-label="The Island home">
+          <Link href="/" aria-label="The Island home" style={{ flexShrink: 0 }}>
             <img
               src="/images/dub-tractor-theisland-logo.png"
               alt="The Island logo"
@@ -49,12 +69,14 @@ export function Header() {
           </Link>
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <span
+              className="header-title"
               style={{
                 fontSize: 16,
                 fontWeight: 400,
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
                 color: "var(--gold)",
+                whiteSpace: "nowrap",
               }}
             >
               The Island
@@ -127,6 +149,61 @@ export function Header() {
             <span className="live-dot" />
             Listen Live
           </a>
+
+          {/* Mobile menu toggle (shown below 640px only) */}
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              {menuOpen ? (
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <path
+                  d="M4 7h16M4 12h16M4 17h16"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              )}
+            </svg>
+          </button>
+
+          {menuOpen && (
+            <div id="mobile-menu" className="mobile-menu">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className="mobile-menu-link"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <a
+                href="https://wartfm.org"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="mobile-menu-link mobile-menu-station"
+              >
+                WART 95.5 FM
+              </a>
+            </div>
+          )}
         </nav>
       </div>
 

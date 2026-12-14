@@ -18,6 +18,7 @@ export function ContactForm() {
     "idle" | "success" | "error"
   >("idle");
   const [recaptchaReady, setRecaptchaReady] = useState(false);
+  const [loadRecaptcha, setLoadRecaptcha] = useState(false);
 
   // Cleanup reCAPTCHA elements when component unmounts
   useEffect(() => {
@@ -36,6 +37,8 @@ export function ContactForm() {
   const handleRecaptchaLoad = () => {
     window.grecaptcha?.ready(() => setRecaptchaReady(true));
   };
+
+  const startRecaptcha = () => setLoadRecaptcha(true);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -83,13 +86,19 @@ export function ContactForm() {
 
   return (
     <>
-      <Script
-        src={`https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`}
-        strategy="afterInteractive"
-        onLoad={handleRecaptchaLoad}
-      />
+      {loadRecaptcha && (
+        <Script
+          src={`https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`}
+          strategy="afterInteractive"
+          onLoad={handleRecaptchaLoad}
+        />
+      )}
 
-      <form onSubmit={handleSubmit}>
+      <form
+        onSubmit={handleSubmit}
+        onFocus={startRecaptcha}
+        onPointerDown={startRecaptcha}
+      >
         <div className="form-field">
           <label htmlFor="contact-name" className="form-label">
             Name
@@ -182,6 +191,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={notReady}
+          onPointerEnter={startRecaptcha}
           style={{
             background: "var(--red)",
             color: "var(--gold-cream)",

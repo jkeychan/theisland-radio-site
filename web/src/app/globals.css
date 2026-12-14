@@ -114,6 +114,7 @@ section { position: relative; }
 button.text-link {
   background: none;
   border: none;
+  border-bottom: 1px solid var(--red);
   cursor: pointer;
   padding: 0 0 1px;
 }
@@ -129,8 +130,6 @@ button.text-link {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 6px;
-  background: linear-gradient(90deg, var(--red) 0% 33%, var(--gold-deep) 33% 66%, var(--green) 66% 100%);
 }
 .page-header h1 {
   font-weight: 900;

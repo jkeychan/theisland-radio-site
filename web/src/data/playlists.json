@@ -119,7 +119,12 @@
         "title": "Dub Right",
         "album": "Ain't No Sunshine: The Best Of"
       }
-    ]
+    ],
+    "audio": {
+      "file": "The Island with Dub Tractor - January 1 2027.mp3",
+      "bytes": 216009889,
+      "seconds": 5355
+    }
   },
   {
     "id": "2026-12-11",
